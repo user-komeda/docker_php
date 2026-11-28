@@ -11,7 +11,12 @@ COPY ./composer_install.sh /tmp_build
 ENV PHP_VERSION 8.5.12
 
 RUN microdnf -y install tar make gcc g++  zlib-devel openssl-devel libffi-devel sqlite-devel libxml2-devel git
-RUN git clone https://github.com/Kitware/CMake.git && cd CMake && ./bootstrap && make -j$(getconf _NPROCESSORS_ONLN) && make install && cd ../ && curl -LO https://libzip.org/download/libzip-1.11.4.tar.gz && tar zxvf libzip-1.11.4.tar.gz && cd libzip-1.11.4 && mkdir build && cd build && cmake .. -DCMAKE_INSTALL_PREFIX=/usr/local/libzip && make && make install 
+RUN git clone https://github.com/Kitware/CMake.git && cd CMake && ./bootstrap && make -j$(getconf _NPROCESSORS_ONLN) && make install && cd ../ && \
+    release_url=$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/nih-at/libzip/releases/latest) && \
+    version=${release_url##*/v} && \
+    printf '%s\n' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' && \
+    curl -fsSLo libzip.tar.gz "https://github.com/nih-at/libzip/releases/download/v${version}/libzip-${version}.tar.gz" && \
+    tar zxf libzip.tar.gz && cd "libzip-${version}" && mkdir build && cd build && cmake .. -DCMAKE_INSTALL_PREFIX=/usr/local/libzip && make && make install
 
 # Install packages needed to build gems
 RUN curl -fsSLO --compressed "https://www.php.net/distributions/php-$PHP_VERSION.tar.gz"
