@@ -8,7 +8,7 @@ WORKDIR /tmp_build
 
 COPY ./composer_install.sh /tmp_build
 
-ENV PHP_VERSION 8.5.12
+ENV PHP_VERSION 8.5.13
 
 RUN microdnf -y install tar make gcc g++  zlib-devel openssl-devel libffi-devel sqlite-devel libxml2-devel git
 RUN git clone https://github.com/Kitware/CMake.git && cd CMake && ./bootstrap && make -j$(getconf _NPROCESSORS_ONLN) && make install && cd ../ && \
